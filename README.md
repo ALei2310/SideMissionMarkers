@@ -28,6 +28,8 @@ Standalone ViceHook plugin that adds map markers for GTA VI side missions, with 
 
 The ready-to-install archive is `dist/SideMissionMarkers.zip` (also attached to the GitHub release).
 
+To check that the plugin loaded, open `SideMissionMarkers.log` from the `mods` folder: it logs marker setup (for example `added 57/57`), config changes and hook errors.
+
 ## Hotkeys
 
 | Keys | Action |
@@ -50,6 +52,18 @@ Default Show values: Skunk Apeology 101, The Final Flush and Gellhorn's Missing 
 ## Uninstall
 
 Delete `SideMissionMarkers.asi` (and optionally `SideMissionMarkers.ini` and `SideMissionMarkers.log`) from the `mods` folder.
+
+## Support
+
+Discord: **`_peron`**
+
+If a marker is missing, misplaced or the config panel misbehaves, send me on Discord:
+
+- The mod version (1.0.0) and the mission / trigger name or map location.
+- What you expected vs. what the map shows (config panel screenshot if relevant).
+- Your GTA VI build and loader: VODKA / VIctory / larp + ViceHook version.
+- The files `SideMissionMarkers.log`, `SideMissionMarkers.ini` and `ViceHook.log` from your `mods` folder.
+- A list of your other `.asi` plugins and a screenshot or short clip of the problem.
 
 ## How it works
 
