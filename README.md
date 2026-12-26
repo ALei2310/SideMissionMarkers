@@ -13,7 +13,7 @@ Standalone ViceHook plugin that adds map markers for GTA VI side missions, with 
   - `None` – hide that mission
   - `1..N` – only that specific trigger of the mission
   Also includes a master on/off switch. Settings are saved in `SideMissionMarkers.ini`.
-- **Standalone:** no VISE, no extra menu, no other dependencies.
+- **Standalone:** no extra menu, no other dependencies. Runs on ViceHook, or on [VISE](https://github.com/letilav0/VISE) through its ViceHook bridge.
 
 ## Requirements
 
@@ -23,12 +23,12 @@ Standalone ViceHook plugin that adds map markers for GTA VI side missions, with 
 ## Installation
 
 1. Install ViceHook if you do not already have it.
-2. Copy `SideMissionMarkers.asi` into your `mods` folder, next to `ViceHook.dll`.
+2. Copy `SideMissionMarkers.asi` into your `mods` folder, next to `ViceHook.dll`. With VISE, copy it into the `plugins` folder instead.
 3. Start the game. The side-mission markers are added automatically.
 
 The ready-to-install archive is `dist/SideMissionMarkers.zip` (also attached to the GitHub release).
 
-To check that the plugin loaded, open `SideMissionMarkers.log` from the `mods` folder: it logs marker setup (for example `added 57/57`), config changes and hook errors.
+To check that the plugin loaded, open `SideMissionMarkers.log` from the `mods` folder: it logs marker setup (for example `added 28/57` with the default Show values, and `card hooks via VISE: card=1 location=1 packed=1` once the description cards are in place), config changes and hook errors.
 
 ## Hotkeys
 
@@ -68,7 +68,7 @@ If a marker is missing, misplaced or the config panel misbehaves, send me on Dis
 ## How it works
 
 - **Markers:** uses ViceHook's `mapMarkerAdd`, `mapMarkerSprite` (`BLIP_MISSION_UNKNOWN`, the pink `?`), `mapMarkerColour`, `mapMarkerName` and `textLabelSet` for each marker's label.
-- **Description cards:** the pause map asks the game's location system for the focused blip (`_FIND_BLIP_LOCATION_AND_INDEX` / `_FIND_BLIP_LOCATION`). The plugin hooks the two internal helpers those natives wrap; for its own marker blips they answer a zone-display-info entry whose name and description text labels are temporarily swapped for the mission's own title and description and restored when any other blip is queried.
+- **Description cards:** the pause map asks the game's location system for the focused blip (`_FIND_BLIP_LOCATION_AND_INDEX` / `_FIND_BLIP_LOCATION`), then for that location's card (`_TRY_GET_LOCATION_ZONE_DISPLAY_INFO`). The plugin hooks the functions those natives wrap: its own blips answer a location that has a card, and the card gets the mission's own title and description labels. The hooks go through VISE's `register_hook` when VISE loads the plugin, otherwise through ViceHook's `hookInstall`. New labels are added with `VISE::_TEXT_SET` or `textLabelSet`.
 - **Config panel:** drawn through ViceHook's overlay (`drawRect` / `drawText`) and captures input with an input owner and keyboard handler. Marker adds and removals are applied on the script tick.
 
 ## Build
@@ -85,6 +85,7 @@ The output is `bin\SideMissionMarkers.asi`.
 
 - Side-mission trigger coordinates: GTABase GTA VI map data
 - ViceHook by 0x000NULL
+- `include/vise/vise.h` from VISE by letilav0 (MIT, see `include/vise/LICENSE`)
 
 ## License
 
