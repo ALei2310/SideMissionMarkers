@@ -240,7 +240,8 @@ static DWORD g_lastSpriteCheck = 0;
 static int g_spriteChecks = 0;
 static bool g_spriteVerified = false;
 static float g_lastPx = 0.0f, g_lastPy = 0.0f;
-static volatile LONG g_stLang = 0;  // 0 en, 1 es
+enum : LONG { kLangEn = 0, kLangEs = 1, kLangVi = 2 };
+static volatile LONG g_stLang = kLangEn;
 static bool g_langDetected = false;
 
 struct VhMarkerInfo {
@@ -473,7 +474,23 @@ static void removeSideBlips() {
 // ---------------------------------------------------------------------------
 // Language
 // ---------------------------------------------------------------------------
+// The game has no Vietnamese: a translation mod replaces another language's text, so only the ini can tell.
+static bool languageFromIni() {
+    char val[16] = {};
+    GetPrivateProfileStringA("SideMissionMarkers", "language", "auto", val, sizeof val, g_ini);
+    if (_stricmp(val, "en") == 0) g_stLang = kLangEn;
+    else if (_stricmp(val, "es") == 0) g_stLang = kLangEs;
+    else if (_stricmp(val, "vi") == 0) g_stLang = kLangVi;
+    else return false;
+    fileLog("side-markers: language %s from the ini", val);
+    return true;
+}
+
 static void detectLanguage() {
+    if (languageFromIni()) {
+        g_langDetected = true;
+        return;
+    }
     uint32_t id = 0;
     bool ok = false;
     __try {
@@ -488,20 +505,71 @@ static void detectLanguage() {
             case 0xdd3ecfefu:  // "es-419"
             case 0xc4064d13u:  // "es-ar"
             case 0xb6b2ed54u:  // "es-arb"
-                g_stLang = 1;
+                g_stLang = kLangEs;
                 break;
             default:
-                g_stLang = 0;
+                g_stLang = kLangEn;
                 break;
         }
     }
     g_langDetected = true;
-    fileLog("side-markers: game language %s -> %s", ok ? "detected" : "unavailable", g_stLang == 1 ? "es" : "en");
+    fileLog("side-markers: game language %s -> %s", ok ? "detected" : "unavailable", g_stLang == kLangEs ? "es" : "en");
+}
+
+struct MissionTextVi {
+    const char* match;
+    const char* title;
+    const char* desc;
+};
+static const MissionTextVi kMissionTextsVi[] = {
+    {"Skunk Apeology", "Skunk Apeology 101 (tờ rơi của Kirk)",
+     "Đọc một tờ rơi Skunk Ape của Kirk rồi gọi số đó trong danh bạ để bắt đầu nhiệm vụ. Anh ta chờ bạn vào ban đêm gần sông Pelican."},
+    {"Final Flush", "The Final Flush (mã QR #NoFlushers)",
+     "Dùng WAiNK quét tờ rơi #NoFlushers, họ sẽ nhắn tin cho bạn và nhiệm vụ The Final Flush bắt đầu."},
+    {"Retest Freddie", "Retest Freddie's Defenses (hầm của Freddie)",
+     "Dời thùng container để vào hầm của Freddie và né mìn của gã: một kẻ hoang tưởng sẽ trả tiền để bạn thử những thử thách ngày càng khó."},
+    {"McKittrick", "Check Out McKittrick Farm (tờ rơi của Kyle)",
+     "Đọc tin tuyển người của Kyle rồi gọi cho cậu ta: có việc phun thuốc diệt côn trùng ở McKittrick Farm."},
+    {"Gellhorn's Missing", "Gellhorn's Missing Tourists (tờ rơi tìm người mất tích)",
+     "Xem các tờ rơi tìm người mất tích để gom manh mối và mở nhiệm vụ du khách mất tích ở Gellhorn."},
+    {"UFO Abduction", "UFO Abduction (chiếc xe bị bỏ lại)",
+     "Tìm chiếc xe bị bỏ lại đang mở cửa rồi lần theo dấu vết: một vụ người ngoài hành tinh bắt cóc."},
+    {"Defeat Satan", "Defeat Satan (nhà Circles of Hell)",
+     "Đến nhà Circles of Hell vào ban đêm khi gara đang mở: hai dân mê nhạc metal đang mở tiệc."},
+    {"Mushroom Trip", "Mushroom Trip (container màu cam)",
+     "Tìm thùng container màu cam đang mở và ăn nấm trong hộp để rơi vào ảo giác rồi chạy hết chặng đường."},
+    {"Scarlet Sun", "Scarlet Sun (quầy xem hào quang)",
+     "Sunshine xem hào quang ở bãi đỗ xe: có thể gặp cô ấy ở Grayson hoặc ngoài bãi biển."},
+    {"Capri Cops", "Capri Cops (By Invitation Only)",
+     "Để bị truy nã 1 hoặc 2 sao ở trung tâm Capri rồi đầu hàng: bạn sẽ tỉnh dậy trong khu phòng giam bí mật."},
+    {"Bring Out the Chimp", "Bring Out the Chimp (nhóm biểu tình Dodos Rising)",
+     "Nói chuyện với nhóm biểu tình Dodos Rising gần đường cao tốc ở phía nam VCIA rồi chờ tin nhắn của Noah."},
+    {"Sisters of the Sea", "Sisters of the Sea (nhóm biểu tình Dodos Rising)",
+     "Tìm nhóm biểu tình Dodos Rising bên ngoài Oceanarium ở Catalan Key rồi chờ tin nhắn của Rosebud."},
+    {"Russo", "President Russo's Bunkers (Jose Bermudez)",
+     "Jose Bermudez, đứng cạnh đài tưởng niệm Friends of Freedom, nói có bằng chứng cái chết của Russo là dàn dựng."},
+    {"No Paws", "No Paws Clause (người mặc đồ cáo)",
+     "Ban đêm, Chase - người mặc bộ đồ cáo - bị cảnh sát dồn vào đường cùng. Hãy giúp anh ta thoát thân trước khi họ nổ súng."},
+    {"Stuntman", "The Unknown Stuntman (Papa Audacity)",
+     "Một diễn viên đóng thế đang quay quảng cáo ở Ocean Beach và cần người giúp một tay."},
+};
+
+static const MissionTextVi* missionTextVi(const char* name) {
+    if (InterlockedCompareExchange(&g_stLang, 0, 0) != kLangVi) return nullptr;
+    for (const MissionTextVi& t : kMissionTextsVi)
+        if (strstr(name, t.match)) return &t;
+    return nullptr;
+}
+
+static const char* sideMissionTitle(const char* name) {
+    const MissionTextVi* vi = missionTextVi(name);
+    return vi ? vi->title : name;
 }
 
 static const char* sideMissionDesc(const char* name) {
     if (!name) return "";
-    const bool es = InterlockedCompareExchange(&g_stLang, 0, 0) == 1;
+    if (const MissionTextVi* vi = missionTextVi(name)) return vi->desc;
+    const bool es = InterlockedCompareExchange(&g_stLang, 0, 0) == kLangEs;
     if (strstr(name, "Skunk Apeology")) return es
         ? "Lee un flyer del Skunk Ape de Kirk y llamalo desde tus contactos para arrancar la mision. Te espera de noche cerca del rio Pelican."
         : "Read one of Kirk's Skunk Ape flyers and call the number from your contacts to start the mission. He waits for you at night near the Pelican River.";
@@ -628,7 +696,7 @@ static bool missionTextsInit() {
             g_entryLabel[i] = g_entryLabel[first];
             g_cardDescLabel[i] = g_cardDescLabel[first];
         } else {
-            if (!g_entryLabel[i]) g_entryLabel[i] = missionLabel("NAME", i, name);
+            if (!g_entryLabel[i]) g_entryLabel[i] = missionLabel("NAME", i, sideMissionTitle(name));
             if (!g_cardDescLabel[i]) g_cardDescLabel[i] = missionLabel("DESC", i, sideMissionDesc(name));
         }
         if (g_entryLabel[i] && g_cardDescLabel[i]) ++ok;

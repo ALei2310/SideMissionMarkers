@@ -6,7 +6,7 @@ Standalone ViceHook plugin that adds map markers for GTA VI side missions, with 
 
 - **57 side-mission trigger spots** across **15 missions**: Skunk Apeology 101, The Final Flush, Retest Freddie's Defenses, Check Out McKittrick Farm, Gellhorn's Missing Tourists, UFO Abduction, Defeat Satan, Mushroom Trip, Scarlet Sun, Capri Cops, Bring Out the Chimp, Sisters of the Sea, President Russo's Bunkers, No Paws Clause and The Unknown Stuntman.
 - **Map markers:** pink `?` markers with the mission name as their label. `Ctrl+Alt+7` toggles them on/off.
-- **Native description card:** hover a side-mission marker on the pause map and the game's own tooltip card appears with the mission title and description (in the game's language: English / Spanish), like a native mission marker.
+- **Native description card:** hover a side-mission marker on the pause map and the game's own tooltip card appears with the mission title and description (English, Spanish or Vietnamese), like a native mission marker.
 - **In-game config panel (`Ctrl+Alt+8`):** for each mission choose what to show:
   - `Closest` – only the trigger nearest to the player (refreshed while moving)
   - `All` – every trigger of that mission
@@ -45,6 +45,7 @@ The plugin writes its settings next to `SideMissionMarkers.asi`:
 
 - `[SideMissionMarkers] side_markers=1` – master switch for the markers.
 - `[SideMissionMarkers] side_style=friendly` – blip style used for the markers (`friendly`, `safehouse`, `waypoint`, `objective`, or a hex hash). `friendly` is the default so the markers do not appear as in-world objective HUD icons.
+- `[SideMissionMarkers] language=auto` – `auto` follows the game (Spanish, otherwise English); `en`, `es` or `vi` forces one. Vietnamese has to be set here, because the game itself has no Vietnamese.
 - `[SideMissions] show_NN=...` – per-mission setting written by the config panel (`closest`, `all`, `none`, or a marker number `1..N`).
 
 Default Show values: Skunk Apeology 101, The Final Flush and Gellhorn's Missing Tourists show the closest trigger; the rest show all their triggers.
